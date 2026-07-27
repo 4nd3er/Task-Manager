@@ -5,9 +5,8 @@ const isLogged = false;
 // const cookie = Astro.request.headers.get('cookie');
 
 if (!isLogged) {
-    return Astro.redirect("/");
+    return Astro.redirect("/", { error: "non authorized" });
 }
-
 ---
 
 <Layout>

@@ -1,12 +1,18 @@
 ---
-import Login from "../components/Login.astro";
+export const prerender = false;
 import Layout from "../layouts/Layout.astro";
+import { actions, isInputError } from "astro:actions";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const result = Astro.getActionResult(actions.login);
+const inputErrors = isInputError(result?.error) ? result.error.fields : {};
+
+if (result && !result.error) {
+  return Astro.redirect('/home');
+}
 ---
 
 <Layout title="Login">
+	<pre>{result?.data}</pre>
 	<div
 		transition:animate="fade"
 		class="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8"
@@ -27,7 +33,7 @@ import Layout from "../layouts/Layout.astro";
 			</div>
 
 			<div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-				<form action="#" method="POST" class="space-y-6">
+				<form method="POST" action={actions.login} class="space-y-6">
 					<div transition:name="emailInput">
 						<label
 							for="email"
@@ -39,10 +45,11 @@ import Layout from "../layouts/Layout.astro";
 								id="email"
 								type="email"
 								name="email"
-								required
 								autocomplete="email"
 								class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+								
 							/>
+							{inputErrors.email && <p class="text-red-500">{inputErrors.email.join(',')}</p>}
 						</div>
 					</div>
 
@@ -64,12 +71,12 @@ import Layout from "../layouts/Layout.astro";
 						<div class="mt-2">
 							<input
 								id="password"
-								type="password"
+								type="text"
 								name="password"
-								required
 								autocomplete="current-password"
 								class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
 							/>
+							{inputErrors.password && <p class="text-red-500">{inputErrors.password.join(',')}</p>}
 						</div>
 					</div>
 

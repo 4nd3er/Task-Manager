@@ -1,0 +1,15 @@
+---
+import Layout from "../layouts/Layout.astro";
+const isLogged = false;
+
+// const cookie = Astro.request.headers.get('cookie');
+
+if (!isLogged) {
+    return Astro.redirect("/");
+}
+
+---
+
+<Layout>
+    <div>Bienvenido tal</div>
+</Layout>

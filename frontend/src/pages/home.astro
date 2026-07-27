@@ -1,11 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
-const isLogged = false;
+const isLogged = true;
 
 // const cookie = Astro.request.headers.get('cookie');
 
 if (!isLogged) {
-    return Astro.redirect("/", { error: "non authorized" });
+    return Astro.redirect("/");
 }
 ---
 

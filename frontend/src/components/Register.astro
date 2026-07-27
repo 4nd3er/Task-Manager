@@ -1,3 +1,16 @@
+---
+export const prerender = false;
+import { actions, isInputError } from "astro:actions";
+
+const result = Astro.getActionResult(actions.register);
+const inputErrors = isInputError(result?.error) ? result.error.fields : {};
+
+if (result && !result.error) {
+	return Astro.redirect("/home");
+}
+---
+
+<pre>{result?.error}</pre>
 <div
 	transition:animate="fade"
 	class="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8"
@@ -18,7 +31,7 @@
 		</div>
 
 		<div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-			<form action="#" method="POST" class="space-y-6">
+			<form method="POST" action={actions.register} class="space-y-6">
 				<div>
 					<label
 						for="userName"
@@ -30,10 +43,10 @@
 							id="userName"
 							type="text"
 							name="userName"
-							required
 							autocomplete="userName"
 							class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
 						/>
+						{inputErrors.username && <p class="text-red-500">{inputErrors.username.join(',')}</p>}
 					</div>
 				</div>
 
@@ -48,10 +61,10 @@
 							id="email"
 							type="email"
 							name="email"
-							required
 							autocomplete="email"
 							class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
 						/>
+						{inputErrors.email && <p class="text-red-500">{inputErrors.email.join(',')}</p>}
 					</div>
 				</div>
 
@@ -68,10 +81,10 @@
 							id="password"
 							type="password"
 							name="password"
-							required
 							autocomplete="current-password"
 							class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
 						/>
+						{inputErrors.password && <p class="text-red-500">{inputErrors.password.join(',')}</p>}
 					</div>
 				</div>
 
@@ -88,10 +101,10 @@
 							id="confirmPassword"
 							type="password"
 							name="confirmPassword"
-							required
 							autocomplete="current-confirmPassword"
 							class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
 						/>
+						{inputErrors.confirmPassword && <p class="text-red-500">{inputErrors.confirmPassword.join(',')}</p>}
 					</div>
 				</div>
 

@@ -19,7 +19,7 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = loginSchema.extend({
-    username: z.string()
+    userName: z.string()
         .nullable()
         .transform((value) => value ?? "")
         .refine((value) => value.length > 0, {
@@ -31,5 +31,8 @@ export const registerSchema = loginSchema.extend({
         .transform((value) => value ?? "")
         .refine((value) => value.length > 0, {
             message: "La contraseña es obligatoria",
-        }),
+        })
+}).refine((data) => data.password === data.confirmPassword, {
+    error: "La contraseñas no coinciden",
+    path: ['confirmPassword']
 })

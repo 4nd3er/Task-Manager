@@ -1,5 +1,4 @@
 ---
-import Register from "../components/Register.astro";
 import Layout from "../layouts/Layout.astro";
 export const prerender = false;
 import { actions, isInputError } from "astro:actions";
@@ -8,7 +7,7 @@ const result = Astro.getActionResult(actions.register);
 const inputErrors = isInputError(result?.error) ? result.error.fields : {};
 
 if (result && !result.error) {
-    return Astro.redirect("/home");
+    return Astro.redirect("/");
 }
 ---
 

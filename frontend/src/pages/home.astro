@@ -1,14 +1,10 @@
 ---
+export const prerender = false;
 import Layout from "../layouts/Layout.astro";
-const isLogged = true;
 
-// const cookie = Astro.request.headers.get('cookie');
-
-if (!isLogged) {
-    return Astro.redirect("/");
-}
+const user = Astro.locals.user;
 ---
 
 <Layout>
-    <div>Bienvenido tal</div>
+    <div>Bienvenido {user.userName}</div>
 </Layout>

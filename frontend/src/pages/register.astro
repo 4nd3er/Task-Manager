@@ -1,14 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
-export const prerender = false;
 import { actions, isInputError } from "astro:actions";
 
 const result = Astro.getActionResult(actions.register);
 const inputErrors = isInputError(result?.error) ? result.error.fields : {};
-
-if (result && !result.error) {
-    return Astro.redirect("/");
-}
 ---
 
 <Layout title="register">
@@ -78,6 +73,13 @@ if (result && !result.error) {
                                     </p>
                                 )
                             }
+                            {
+                                result?.data?.error && (
+                                    <p class="text-red-500">
+                                        {result?.data?.error}
+                                    </p>
+                                )
+                            }
                         </div>
                     </div>
 
@@ -130,6 +132,20 @@ if (result && !result.error) {
                                     </p>
                                 )
                             }
+                            {
+                                result?.data?.message && (
+                                    <p class="text-green-400">
+                                        {result?.data?.message}
+                                    </p>
+                                )
+                            }
+                            { result && !result.error && !result.data?.error && (
+                                <script is:inline>
+                                    setTimeout(() => {
+                                    window.location.href = "/";
+                                    }, 1000);
+                                </script>
+                            )}
                         </div>
                     </div>
 

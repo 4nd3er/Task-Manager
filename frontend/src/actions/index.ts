@@ -1,21 +1,22 @@
 import { defineAction } from "astro:actions";
 import { loginSchema, registerSchema } from "../schema/config";
-
+import { auth, registerUser } from "../api/users";
 
 export const server = {
     login: defineAction({
         input: loginSchema,
         accept: 'form',
         handler: async (input, context) => {
-            // TODO: send to endpoints backend in handlers
-            return `Hello, ${JSON.stringify(input)}!`;
+            const response = await auth(input);
+            return response.json();
         }
     }),
     register: defineAction({
         input: registerSchema,
         accept: 'form',
         handler: async (input, context) => {
-            return `Hello, ${input.email}!`;
+            const response = await registerUser(input);
+            return response.json();
         }
     }),
 }

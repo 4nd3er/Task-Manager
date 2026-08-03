@@ -47,6 +47,8 @@
             >
                 <div class="flex shrink-0 items-center">
                     <img
+                        transition:persist
+                        transition:name="logo"
                         src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
                         alt="Your Company"
                         class="h-8 w-auto"
@@ -132,10 +134,10 @@
                             class="block px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:outline-hidden"
                             >Settings</a
                         >
-                        <a
-                            href="#"
-                            class="block px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:outline-hidden"
-                            >Sign out</a
+                        <button
+                            id="logoutBtn"
+                            class="block w-full text-start px-4 py-2 text-sm text-gray-300 focus:bg-white/5 focus:outline-hidden cursor-pointer"
+                            >Sign out</button
                         >
                     </div>
                 </div>
@@ -170,6 +172,24 @@
         </div>
     </div>
 </nav>
+
+<script>
+    import { actions } from "astro:actions";
+    import { navigate } from "astro:transitions/client";
+
+    function handleClick(e: Event) {
+        const $logoutBtn = document.getElementById("logoutBtn");
+        $logoutBtn?.addEventListener("click", async (event) => {
+            event.preventDefault();
+            const { data, error } = await actions.logout(new FormData());
+            if (data?.success && !error) {
+                navigate("/");
+            }
+        });
+    }
+
+    document.addEventListener("click", handleClick);
+</script>
 
 <script is:inline>
     function handleClick(e) {

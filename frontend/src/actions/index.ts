@@ -19,4 +19,15 @@ export const server = {
             return response.json();
         }
     }),
+    logout: defineAction({
+        accept: 'form',
+        handler: async (_, context) => {
+            context.cookies.delete("session", {
+                path: "/",
+            });
+            return {
+                success: true,
+            }
+        }
+    })
 }

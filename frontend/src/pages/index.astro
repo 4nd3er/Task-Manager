@@ -5,10 +5,10 @@ import { actions, isInputError } from "astro:actions";
 const result = Astro.getActionResult(actions.login);
 const inputErrors = isInputError(result?.error) ? result.error.fields : {};
 
-// if (result && !result.error && !result.data?.error) {
-// 	Astro.cookies.set("session", result.data.message)
-// 	return Astro.redirect("/home");
-// }
+if (result && !result.error && !result.data?.error) {
+	Astro.cookies.set("session", result.data.message);
+	return Astro.redirect("/home");
+}
 ---
 
 <AuthLayout title="Login">
@@ -17,12 +17,14 @@ const inputErrors = isInputError(result?.error) ? result.error.fields : {};
 		class="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8"
 	>
 		<div class="max-w-md w-full p-4 dark:bg-white/5 bg-white rounded-2xl">
-			<div class="sm:mx-auto sm:w-full sm:max-w-sm">
+			<div
+				class="sm:mx-auto sm:w-full sm:max-w-sm"
+			>
 				<img
+					transition:name="logo"
 					src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
 					alt="Your Company"
 					class="mx-auto h-10 w-auto"
-					transition:name="register"
 				/>
 				<h2
 					class="mt-10 text-center text-2xl/9 font-bold tracking-tight dark:text-white"

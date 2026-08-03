@@ -1,17 +1,17 @@
 ---
-import Layout from "../layouts/Layout.astro";
+import AuthLayout from "../layouts/AuthLayout.astro";
 import { actions, isInputError } from "astro:actions";
 
 const result = Astro.getActionResult(actions.login);
 const inputErrors = isInputError(result?.error) ? result.error.fields : {};
 
-if (result && !result.error && !result.data?.error) {
-	Astro.cookies.set("session", result.data.message)
-	return Astro.redirect("/home");
-}
+// if (result && !result.error && !result.data?.error) {
+// 	Astro.cookies.set("session", result.data.message)
+// 	return Astro.redirect("/home");
+// }
 ---
 
-<Layout title="Login">
+<AuthLayout title="Login">
 	<div
 		transition:animate="fade"
 		class="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8"
@@ -118,4 +118,4 @@ if (result && !result.error && !result.data?.error) {
 			</div>
 		</div>
 	</div>
-</Layout>
+</AuthLayout>

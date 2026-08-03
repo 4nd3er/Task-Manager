@@ -18,10 +18,9 @@ type User = {
     confirmPassword: string;
 }
 
-const response = (message: string, status: number = 200, isError: boolean = false) => {
+const response = (message: string, isError: boolean = false) => {
     return new Response(JSON.stringify({ [!isError ? "message" : "error"]: message }), {
         headers: { "Content-Type": "application/json" },
-        status
     });
 }
 
@@ -29,18 +28,18 @@ export const auth = async (data: authTypes) => {
     try {
         const user = await prisma.user.findUnique({
             where: {
-                email: data.email,
+                email: data.email
             }
         })
-        const match = bcrypt.compareSync(data.password, user?.password ?? '');
+        const match = await bcrypt.compare(data.password, user?.password ?? '');
 
-        if (!user && !match) {
-            return response("Correo o contraseña incorrectos.", 404, true)
+        if (!user || !match) {
+            return response("Correo o contraseña incorrectos.", true)
         }
 
         const userSession = {
-            ...user,
-            password: null
+            email: user?.email,
+            userName: user?.userName
         }
 
         const token = jwt.sign(userSession, secret, {
@@ -75,7 +74,7 @@ export const registerUser = async (data: User) => {
             error instanceof Prisma.PrismaClientKnownRequestError &&
             error.code === "P2002"
         ) {
-            return response("El correo ya existe.", 402, true);
+            return response("El correo ya existe.", true);
         }
 
         return response(JSON.stringify(error?.message));

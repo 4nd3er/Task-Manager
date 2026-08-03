@@ -1,6 +1,11 @@
 import { defineMiddleware } from "astro:middleware";
 import { verifyToken } from "./utils/auth";
 
+type userInfo = {
+    email: string;
+    userName: string;
+}
+
 const protectedRoutes = [
     "/home",
 ];
@@ -17,7 +22,7 @@ export const onRequest = defineMiddleware((context, next) => {
         return context.redirect("/");
     }
 
-    context.locals.user = user;
+    context.locals.user = user as userInfo;
 
     return next();
 });

@@ -1,12 +1,14 @@
 ---
 export const prerender = false;
 import Layout from "../layouts/Layout.astro";
+import Toast from "../components/Toast";
+import { Toaster } from "react-hot-toast";
 
 const user = Astro.locals.user;
 ---
 
 <Layout title="home">
-    <p class="text-white">
-        Bienvenido {user?.userName}
-    </p>
+    <p class="text-white">siiiuuuuu</p>
+    
+    <Toast client:only message={`Bienvenido ${user?.userName}`} />
 </Layout>

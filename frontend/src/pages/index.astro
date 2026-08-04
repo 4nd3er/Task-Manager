@@ -1,6 +1,8 @@
 ---
+import Toast from "../components/Toast";
 import AuthLayout from "../layouts/AuthLayout.astro";
 import { actions, isInputError } from "astro:actions";
+import toast, { Toaster } from "react-hot-toast";
 
 const result = Astro.getActionResult(actions.login);
 const inputErrors = isInputError(result?.error) ? result.error.fields : {};
@@ -10,9 +12,9 @@ if (result && !result.error && !result.data?.error) {
 	return Astro.redirect("/home");
 }
 
-if (Astro.cookies.has('session')) {
-  return Astro.redirect("/home");
-}
+// if (Astro.cookies.has('session')) {
+//   return Astro.redirect("/home");
+// }
 ---
 
 <AuthLayout title="Login">
@@ -21,9 +23,7 @@ if (Astro.cookies.has('session')) {
 		class="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8"
 	>
 		<div class="max-w-md w-full p-4 dark:bg-white/5 bg-white rounded-2xl">
-			<div
-				class="sm:mx-auto sm:w-full sm:max-w-sm"
-			>
+			<div class="sm:mx-auto sm:w-full sm:max-w-sm">
 				<img
 					transition:name="logo"
 					src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
@@ -123,5 +123,10 @@ if (Astro.cookies.has('session')) {
 				</p>
 			</div>
 		</div>
+		<Toast
+			client:only
+			message={result?.data?.error ? "Hubo un error" : undefined}
+			isError={true}
+		/>
 	</div>
 </AuthLayout>

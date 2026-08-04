@@ -4,6 +4,10 @@ import { actions, isInputError } from "astro:actions";
 
 const result = Astro.getActionResult(actions.register);
 const inputErrors = isInputError(result?.error) ? result.error.fields : {};
+
+if (Astro.cookies.has('session')) {
+  return Astro.redirect("/home");
+}
 ---
 
 <AuthLayout title="register">

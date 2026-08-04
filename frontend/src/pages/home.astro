@@ -6,5 +6,7 @@ const user = Astro.locals.user;
 ---
 
 <Layout title="home">
-    
+    <p class="text-white">
+        Bienvenido {user?.userName}
+    </p>
 </Layout>

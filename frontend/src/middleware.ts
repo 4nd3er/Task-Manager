@@ -1,20 +1,19 @@
 import { defineMiddleware } from "astro:middleware";
 import { verifyToken } from "./utils/auth";
 
+import pages from "./utils/routes";
+
 type userInfo = {
     email: string;
     userName: string;
+    img: string;
 }
-
-const protectedRoutes = [
-    "/home",
-];
 
 export const onRequest = defineMiddleware((context, next) => {
     const token = context.cookies.get("session")?.value ?? "";
 
-    const isProtected = protectedRoutes.some((route) =>
-        context.url.pathname.startsWith(route)
+    const isProtected = pages.some((page) =>
+        context.url.pathname.startsWith(page.route)
     );
 
     const user = verifyToken(token);

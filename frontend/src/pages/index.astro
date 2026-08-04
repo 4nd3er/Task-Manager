@@ -9,6 +9,10 @@ if (result && !result.error && !result.data?.error) {
 	Astro.cookies.set("session", result.data.message);
 	return Astro.redirect("/home");
 }
+
+if (Astro.cookies.has('session')) {
+  return Astro.redirect("/home");
+}
 ---
 
 <AuthLayout title="Login">

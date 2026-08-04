@@ -11,6 +11,7 @@ declare namespace App {
     user?: {
       email: string;
       userName: string;
+      img: string;
     };
   }
 }

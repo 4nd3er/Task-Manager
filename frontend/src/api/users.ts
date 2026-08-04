@@ -39,7 +39,8 @@ export const auth = async (data: authTypes) => {
 
         const userSession = {
             email: user?.email,
-            userName: user?.userName
+            userName: user?.userName,
+            img: user?.img
         }
 
         const token = jwt.sign(userSession, secret, {
@@ -54,10 +55,17 @@ export const auth = async (data: authTypes) => {
 
 export const registerUser = async (data: User) => {
     try {
+        const imgArray = Array(9).fill(0);
+        imgArray.map(async (_, i) => {
+            const value = Math.floor(Math.random() * 2);
+            imgArray[i] = value;
+        });
+        const img = imgArray.join('');
         const dataCleaned = {
             email: data.email,
             userName: data.userName,
-            password: data.password
+            password: data.password,
+            img
         };
         const salt = bcrypt.genSaltSync(Number(saltRounds));
         const hash = bcrypt.hashSync(dataCleaned.password, salt);
@@ -77,7 +85,7 @@ export const registerUser = async (data: User) => {
             return response("El correo ya existe.", true);
         }
 
-        return response(JSON.stringify(error?.message));
+        return response(JSON.stringify(error?.message), true);
     }
 }
 

@@ -18,6 +18,7 @@ export const onRequest = defineMiddleware((context, next) => {
 
     const user = verifyToken(token);
     if (isProtected && !user) {
+        context.cookies.delete("session");
         return context.redirect("/");
     }
 

@@ -2,7 +2,7 @@
 import Toast from "../components/Toast";
 import AuthLayout from "../layouts/AuthLayout.astro";
 import { actions, isInputError } from "astro:actions";
-import toast, { Toaster } from "react-hot-toast";
+import { verifyToken } from "../utils/auth";
 
 const result = Astro.getActionResult(actions.login);
 const inputErrors = isInputError(result?.error) ? result.error.fields : {};
@@ -12,9 +12,12 @@ if (result && !result.error && !result.data?.error) {
 	return Astro.redirect("/home");
 }
 
-// if (Astro.cookies.has('session')) {
-//   return Astro.redirect("/home");
-// }
+const token = Astro.cookies.get("session")?.value ?? "";
+const user = verifyToken(token);
+
+if (user) {
+  return Astro.redirect("/home");
+}
 ---
 
 <AuthLayout title="Login">
@@ -73,7 +76,7 @@ if (result && !result.error && !result.data?.error) {
 							>
 							<div class="text-sm">
 								<a
-									href="#"
+									href="/password"
 									class="font-semibold text-indigo-400 hover:text-indigo-300"
 									>Olvidaste la constraseña?</a
 								>

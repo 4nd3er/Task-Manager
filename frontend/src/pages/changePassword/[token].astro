@@ -1,0 +1,123 @@
+---
+import { actions, isInputError } from "astro:actions";
+import AuthLayout from "../../layouts/AuthLayout.astro";
+import { verifyToken } from "../../utils/auth";
+import Toast from "../../components/Toast";
+
+const token = Astro.params.token ?? "";
+const user = verifyToken(token);
+
+const result = Astro.getActionResult(actions.resetPassword);
+const inputErrors = isInputError(result?.error) ? result.error.fields : {};
+
+---
+
+<AuthLayout>
+    {JSON.stringify(result)}
+    {!user ? (
+        <p>El token expiró</p>
+        <a href="/">Volver al inicio</a>
+    ) : (
+        <div
+        transition:animate="fade"
+        class="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8"
+    >
+        <div class="max-w-md w-full p-4 dark:bg-white/5 bg-white rounded-2xl">
+            <div class="sm:mx-auto sm:w-full sm:max-w-sm">
+                <img
+                    src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
+                    alt="Your Company"
+                    class="mx-auto h-10 w-auto"
+                    transition:name="register"
+                />
+                <h2
+                    class="mt-10 text-center text-2xl/9 font-bold tracking-tight dark:text-white"
+                >
+                    Cambiar contraseña
+                </h2>
+            </div>
+
+            <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+                <form method="POST" action={actions.resetPassword} class="space-y-6">
+
+                    <div transition:name="passInput">
+                        <div class="flex items-center justify-between">
+                            <label
+                                for="password"
+                                class="block text-sm/6 font-medium dark:text-gray-100"
+                                >Contraseña</label
+                            >
+                        </div>
+                        <div class="mt-2">
+                            <input
+                                transition:persist
+                                id="password"
+                                type="password"
+                                name="password"
+                                autocomplete="current-password"
+                                class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+                            />
+                            {
+                                inputErrors.password && (
+                                    <p class="text-red-500">
+                                        {inputErrors.password.join(",")}
+                                    </p>
+                                )
+                            }
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <label
+                                for="confirmPassword"
+                                class="block text-sm/6 font-medium dark:text-gray-100"
+                                >Confirmar contraseña</label
+                            >
+                        </div>
+                        <div class="mt-2">
+                            <input
+                                transition:persist
+                                id="confirmPassword"
+                                type="password"
+                                name="confirmPassword"
+                                autocomplete="current-confirmPassword"
+                                class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+                            />
+                            {
+                                inputErrors.confirmPassword && (
+                                    <p class="text-red-500">
+                                        {inputErrors.confirmPassword.join(",")}
+                                    </p>
+                                )
+                            }
+                            { result && !result.error && !result.data?.error && (
+                                <script is:inline>
+                                    setTimeout(() => {
+                                    window.location.href = "/";
+                                    }, 2000);
+                                </script>
+                            )}
+                        </div>
+                    </div>
+
+                    <div transition:name="subButton">
+                        <button
+                            type="submit"
+                            class="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold dark:text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                            >Registrarse</button
+                        >
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <Toast
+			client:only
+			message={result?.data?.error ? "Hubo un error" : !result?.data?.error ? result?.data?.message : undefined }
+			isError={!!result?.data?.error}
+		/>
+    )
+    
+}
+</AuthLayout>

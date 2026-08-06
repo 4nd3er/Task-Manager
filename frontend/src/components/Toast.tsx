@@ -10,19 +10,14 @@ interface Props {
 export default function Toast({ message, position, isError }: Props) {
     useEffect(() => {
         if (!message) return;
-        if (isError) {
-            toast(message, {
-                position: position || "top-right"
-            });
-        } else {
-            toast(message, {
-                position: position || "top-right"
-            });
-        }
+        toast(message, {
+            position: position || "top-right",
+            style: {
+                color: isError ? '#F00' : '#008236'
+            }
+        });
 
     }, [message, position, isError]);
 
-    return (
-        <Toaster />
-    )
+    return <Toaster />;
 }

@@ -1,14 +1,30 @@
 ---
-export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import Toast from "../components/Toast";
-import { Toaster } from "react-hot-toast";
 
 const user = Astro.locals.user;
 ---
 
 <Layout title="home">
-    <p class="text-white">siiiuuuuu</p>
-    
-    <Toast client:only message={`Bienvenido ${user?.userName}`} />
+    <!-- <Toast client:only message={`Bienvenido ${user?.userName}`} /> -->
+    <div class="w-full flex justify-center px-6">
+        <div class="flex space-x-12 flex-wrap justify-start">
+            {
+                Array(9)
+                    .fill(0)
+                    .map((_, index) => (
+                        <div class="mt-4 flex flex-col place-items-center w-56 h-auto bg-white/10 rounded-md p-1 text-2xl">
+                            <span class="p-2">Project title {index}</span>
+                            <div class="max-h-80 w-auto p-2 m-2 bg-white/5 rounded-sm text-base">
+                                Lorem ipsum dolor sit amet, consectetur
+                                adipisicing elit. Perspiciatis vel, vero ratione
+                                at iure praesentium dolor aut saepe enim
+                                accusamus eos non id sequi ut culpa minus.
+                                Reprehenderit, voluptatum ipsum?
+                            </div>
+                        </div>
+                    ))
+            }
+        </div>
+    </div>
 </Layout>

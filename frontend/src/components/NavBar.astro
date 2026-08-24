@@ -202,8 +202,8 @@ const user = Astro.locals.user;
     import { navigate } from "astro:transitions/client";
 
     function handleClick(e: Event) {
-        const $logoutBtn = document.getElementById("logoutBtn");
-        $logoutBtn?.addEventListener("click", async (event) => {
+        const logoutBtn = document.getElementById("logoutBtn");
+        logoutBtn?.addEventListener("click", async (event) => {
             event.preventDefault();
             const { data, error } = await actions.logout(new FormData());
             if (data?.success && !error) {

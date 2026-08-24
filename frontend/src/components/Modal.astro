@@ -1,0 +1,211 @@
+---
+interface Props {
+    id?: string;
+    title?: string;
+    descriptionBtn: string;
+    IconSvg?: any;
+}
+
+const { id = "modal", title = "Modal", descriptionBtn, IconSvg } = Astro.props;
+---
+
+<div class="w-full flex justify-end px-4 mt-4">
+    <button
+        data-modal-open="my-modal"
+        class="flex gap-2 px-4 py-2 place-items-center bg-white/5 -outline-1 outline-offset-1 rounded-2xl cursor-pointer"
+    >
+        {descriptionBtn}
+        {IconSvg && <IconSvg class="w-5 h-5 dark:fill-white" />}
+    </button>
+</div>
+
+<div
+    id={id}
+    data-modal
+    class="fixed inset-0 z-9999 hidden items-center justify-center p-4"
+    aria-hidden="true"
+>
+    <!-- BACKDROP -->
+    <div
+        data-modal-backdrop
+        class="absolute inset-0 bg-black/50 backdrop-blur-md"
+    >
+    </div>
+
+    <!-- MODAL -->
+    <div
+        data-modal-content
+        class="relative z-10 w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl opacity-0 translate-y-4 scale-95 transition-all duration-300 ease-out dark:bg-neutral-900"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${id}-title`}
+    >
+        <!-- CLOSE -->
+        <button
+            type="button"
+            data-modal-close
+            aria-label="Cerrar"
+            class="absolute right-4 top-4 text-2xl leading-none text-gray-400 transition hover:text-gray-900 dark:hover:text-white"
+        >
+            &times;
+        </button>
+
+        <h2
+            id={`${id}-title`}
+            class="mb-4 pr-8 text-2xl font-bold text-gray-900 dark:text-white"
+        >
+            {title}
+        </h2>
+
+        <div class="text-gray-600 dark:text-gray-300">
+            <slot />
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * Astro View Transitions:
+     * este evento se ejecuta en cada navegación
+     * y también en la carga inicial.
+     */
+    document.addEventListener("astro:page-load", () => {
+        const modals = document.querySelectorAll<HTMLElement>("[data-modal]");
+
+        modals.forEach((modal) => {
+            // Evita inicializar dos veces el mismo modal
+            if (modal.dataset.initialized === "true") return;
+
+            modal.dataset.initialized = "true";
+
+            /*
+             * Movemos el modal al body.
+             * Esto elimina problemas de stacking context,
+             * overflow, transform, etc.
+             */
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+
+            const content = modal.querySelector<HTMLElement>(
+                "[data-modal-content]",
+            );
+
+            const backdrop = modal.querySelector<HTMLElement>(
+                "[data-modal-backdrop]",
+            );
+
+            const closeButtons =
+                modal.querySelectorAll<HTMLButtonElement>("[data-modal-close]");
+
+            if (!content || !backdrop) return;
+
+            let isOpen = false;
+
+            const openModal = () => {
+                if (isOpen) return;
+
+                isOpen = true;
+
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+
+                modal.setAttribute("aria-hidden", "false");
+
+                document.body.classList.add("overflow-hidden");
+
+                // Esperar al siguiente frame para que la animación ocurra
+                requestAnimationFrame(() => {
+                    content.classList.remove(
+                        "opacity-0",
+                        "translate-y-4",
+                        "scale-95",
+                    );
+
+                    content.classList.add(
+                        "opacity-100",
+                        "translate-y-0",
+                        "scale-100",
+                    );
+                });
+
+                closeButtons[0]?.focus();
+            };
+
+            const closeModal = () => {
+                if (!isOpen) return;
+
+                isOpen = false;
+
+                content.classList.remove(
+                    "opacity-100",
+                    "translate-y-0",
+                    "scale-100",
+                );
+
+                content.classList.add("opacity-0", "translate-y-4", "scale-95");
+
+                modal.setAttribute("aria-hidden", "true");
+
+                document.body.classList.remove("overflow-hidden");
+
+                setTimeout(() => {
+                    modal.classList.remove("flex");
+                    modal.classList.add("hidden");
+                }, 300);
+            };
+
+            /*
+             * Guardamos las funciones en el elemento.
+             * Esto permite reutilizarlas desde fuera.
+             */
+            (modal as any)._openModal = openModal;
+            (modal as any)._closeModal = closeModal;
+
+            closeButtons?.forEach((closeButton) => {
+                closeButton.classList.add("cursor-pointer");
+                closeButton.addEventListener("pointerup", closeModal);
+            });
+
+            backdrop.addEventListener("pointerup", closeModal);
+        });
+    });
+
+    /*
+     * Click en botones [data-modal-open]
+     *
+     * Ejemplo:
+     *
+     * <button data-modal-open="my-modal">
+     *   Abrir
+     * </button>
+     */
+    document.addEventListener("pointerup", (event) => {
+        const target = event.target as HTMLElement;
+
+        const button = target.closest<HTMLElement>("[data-modal-open]");
+
+        if (!button) return;
+
+        const id = button.dataset.modalOpen;
+
+        if (!id) return;
+
+        const modal = document.getElementById(id) as any;
+
+        modal?._openModal?.();
+    });
+
+    /*
+     * ESC
+     */
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+
+        const modals = document.querySelectorAll<HTMLElement>("[data-modal]");
+
+        modals.forEach((modal: any) => {
+            modal?._closeModal?.();
+        });
+    });
+</script>

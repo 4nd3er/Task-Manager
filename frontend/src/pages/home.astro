@@ -1,30 +1,90 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Toast from "../components/Toast";
+import { getProjectsByUserId } from "../api/projects";
+
+import plusSvg from "../assets/plus.svg";
+import Modal from "../components/Modal.astro";
+import Projects from "../components/Projects.astro";
 
 const user = Astro.locals.user;
+const res = await getProjectsByUserId(user?.id ?? 0);
+const { message: projects } = await res.json();
 ---
 
 <Layout title="home">
-    <!-- <Toast client:only message={`Bienvenido ${user?.userName}`} /> -->
-    <div class="w-full flex justify-center px-6">
-        <div class="flex space-x-12 flex-wrap justify-start">
-            {
-                Array(9)
-                    .fill(0)
-                    .map((_, index) => (
-                        <div class="mt-4 flex flex-col place-items-center w-56 h-auto bg-white/10 rounded-md p-1 text-2xl">
-                            <span class="p-2">Project title {index}</span>
-                            <div class="max-h-80 w-auto p-2 m-2 bg-white/5 rounded-sm text-base">
-                                Lorem ipsum dolor sit amet, consectetur
-                                adipisicing elit. Perspiciatis vel, vero ratione
-                                at iure praesentium dolor aut saepe enim
-                                accusamus eos non id sequi ut culpa minus.
-                                Reprehenderit, voluptatum ipsum?
-                            </div>
-                        </div>
-                    ))
-            }
-        </div>
-    </div>
+    <Modal
+        descriptionBtn="Nueva tarea"
+        IconSvg={plusSvg}
+        id="my-modal"
+        title="Crear tarea"
+    >
+        <form method="POST" class="space-y-6">
+            <div>
+                <label
+                    for="title"
+                    class="block text-sm/6 font-medium dark:text-gray-100"
+                    >Titulo</label
+                >
+                <div class="mt-2">
+                    <input
+                        transition:persist
+                        id="title"
+                        type="text"
+                        name="title"
+                        autocomplete="title"
+                        class="block w-full rounded-md dark:bg-white/5 bg-white px-3 py-1.5 text-base dark:text-white outline-1 -outline-offset-1 dark:outline-white/10 outline-gray-200 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+                    />
+                    <p id="errorTitleInput"></p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button
+                    id="btnForm"
+                    type="submit"
+                    class="mt-6 rounded-lg bg-blue-600 px-4 py-2 text-white disabled:opacity-75"
+                >
+                    Crear
+                </button>
+                <button
+                    data-modal-close
+                    class="mt-6 rounded-lg border-2 border-blue-600 px-4 py-2 text-white"
+                >
+                    Cancelar
+                </button>
+            </div>
+        </form>
+        <script>
+            import { actions, isInputError } from "astro:actions";
+
+            const form = document.querySelector("form");
+            form?.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const errorTitleInput = document.getElementById("errorTitleInput");
+                const btnForm = document.getElementById("btnForm") as HTMLButtonElement;
+                try {
+                    const formData = new FormData(form);
+                    const { data, error } =
+                        await actions.createProject(formData);
+                    if (isInputError(error)) {
+                        // Handle input errors.
+                        const errorTitle =
+                            error.fields.title?.join(", ") ?? null;
+                        errorTitleInput?.classList.add("text-red-500");
+                        errorTitleInput!.textContent = errorTitle;
+                        return;
+                    }
+                    errorTitleInput?.classList.add("text-green-700");
+                    errorTitleInput!.textContent = "Proyecto creado satisfactoriamente!";
+                    btnForm.disabled = true;
+                    setTimeout(() => {
+                        window.location.href = window.location.href;
+                    }, 500);
+                } catch (error: any) {
+                    console.error("error:", error);
+                }
+            });
+        </script>
+    </Modal>
+
+    <Projects projects={projects} />
 </Layout>

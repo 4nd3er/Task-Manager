@@ -2,12 +2,7 @@ import { defineMiddleware } from "astro:middleware";
 import { verifyToken } from "./utils/auth";
 
 import pages from "./utils/routes";
-
-type userInfo = {
-    email: string;
-    userName: string;
-    img: string;
-}
+import type { userInfoTypes } from "./utils/types";
 
 export const onRequest = defineMiddleware((context, next) => {
     const token = context.cookies.get("session")?.value ?? "";
@@ -22,7 +17,7 @@ export const onRequest = defineMiddleware((context, next) => {
         return context.redirect("/");
     }
 
-    context.locals.user = user as userInfo;
+    context.locals.user = user as userInfoTypes;
 
     return next();
 });

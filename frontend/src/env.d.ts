@@ -9,6 +9,7 @@ interface ImportMeta {
 declare namespace App {
   interface Locals {
     user?: {
+      id: number;
       email: string;
       userName: string;
       img: string;

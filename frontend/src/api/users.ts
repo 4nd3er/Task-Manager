@@ -5,24 +5,8 @@ import type { z } from "astro/zod";
 import type { passwordResetSchema } from "../schema/config";
 import { dataCompared, dataHashed } from "../utils/bcryptUtils";
 import { transport } from "../utils/sendEmail";
-
-type authTypes = {
-    email: string;
-    password: string;
-}
-
-type User = {
-    userName: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-}
-
-const response = (message: string, isError: boolean = false) => {
-    return new Response(JSON.stringify({ [!isError ? "message" : "error"]: message }), {
-        headers: { "Content-Type": "application/json" },
-    });
-}
+import { response } from "../utils/responseReq";
+import type { authTypes, UserTypes } from "../utils/types";
 
 export const auth = async (data: authTypes) => {
     try {
@@ -38,6 +22,7 @@ export const auth = async (data: authTypes) => {
         }
 
         const userSession = {
+            id: user.id,
             email: user?.email,
             userName: user?.userName,
             img: user?.img
@@ -47,7 +32,7 @@ export const auth = async (data: authTypes) => {
 
         return response(token)
     } catch (error: any) {
-        return response(error.message. true);
+        return response(error.message, true);
     }
 }
 
@@ -68,7 +53,7 @@ export const emailResetPassword = async (email: string) => {
             userName: user?.userName,
         }
 
-        const token = generateToken(userResetPassword);
+        const token = generateToken(userResetPassword, 15 * 60 * 1000);
         const values = user.img.split("");
 
         const grid = `
@@ -132,13 +117,9 @@ export const resetPassword = async (data: z.infer<typeof passwordResetSchema>) =
     }
 }
 
-export const registerUser = async (data: User) => {
+export const registerUser = async (data: UserTypes) => {
     try {
-        const imgArray = Array(9).fill(0);
-        imgArray.map(async (_, i) => {
-            const value = Math.floor(Math.random() * 2);
-            imgArray[i] = value;
-        });
+        const imgArray = Array.from({length: 9}, () => Math.floor(Math.random() * 2));
         const img = imgArray.join('');
         const passwordHashed = dataHashed(data.password);
         const dataCleaned = {
